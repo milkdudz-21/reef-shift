@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reef Shift / Project dashboard</title>
+<style>
+*{box-sizing:border-box}body{background:#09101e;color:#edf6ff;font:16px/1.55 'Segoe UI',sans-serif;margin:0}main{width:min(92%,1260px);margin:auto}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0}header{border-bottom:1px solid #29394f;justify-content:space-between}b,small{letter-spacing:.15em;color:#67ffda;font:700 13px Consolas,monospace}a{color:#80f2de;text-decoration:none}a:hover{text-decoration:underline}section{background:linear-gradient(100deg,#152d43 0%,#101c31 55%,#09152a);border:1px solid #27415a;border-radius:20px;position:relative;overflow:hidden;margin-top:26px;padding:36px 4%}section img{position:absolute;right:0;top:0;width:44%;height:100%;object-fit:cover;clip-path:inset(13% 20% 16%);transform:scale(1.5);mask-image:radial-gradient(ellipse 24% 49%,black 55%,transparent 80%)}h1{font-size:clamp(32px,5vw,65px);line-height:1.1;letter-spacing:-.055em;margin:16px 0}p{color:#b8cce0;max-width:55%;margin:10px 0}nav{margin:12px 0}button,input{border:1px solid #2b415c;border-radius:9px;background:#112035;color:inherit;padding:12px 17px;font:600 15px 'Segoe UI';cursor:pointer}button:hover,button.on{background:#69fbd9;color:#061925}input{margin-left:auto;cursor:text}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}article{background:#111f34;border:1px solid #233750;border-radius:15px;overflow:hidden}article img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;cursor:zoom-in}aside{padding:20px}h3{margin:6px 0;font-size:21px}article p{max-width:none;font-size:15px}dialog{background:#09152a;color:white;border:1px solid #415672;border-radius:14px;width:96vw}dialog::backdrop{background:#000d}dialog img{width:100%;max-height:78vh;object-fit:contain}footer{justify-content:space-between;color:#92a9c4}textarea{background:#08172a;color:white;width:100%;border:1px solid #334c61;border-radius:6px;padding:10px;font:inherit}summary{cursor:pointer;color:#7adccd} @media(max-width:780px){section img{display:none}p{max-width:none}input{margin:0}}
+</style><main><header><b>◈ &nbsp; REEF SHIFT &nbsp; / &nbsp; PROJECT DASHBOARD</b><a href="https://github.com/milkdudz-21/reef-shift">GitHub ↗</a></header>
+<section><img src="screens/hub.png" alt=""><small>GODOT 4.5.1 &nbsp; / &nbsp; SOLO PROTOTYPE &nbsp; / &nbsp; 0.1.0</small><h1>NOVA + Astro</h1><p>A sword-wielding cyborg and a sharpshooting gecko share a single ride. Move with WASD and aim with the mouse.</p><p>20-minute survival &nbsp; · &nbsp; 3 upgrade terminals &nbsp; · &nbsp; 8 classes</p></section>
+<nav id=tabs></nav><div id=grid></div><footer><span>Notes stay in this browser on this device.</span><a href="README.md">Build guide ↗</a><a href="CHANGELOG.md">Changelog ↗</a></footer></main>
+<dialog><img alt=""><footer><span></span><button onclick="this.closest('dialog').close()">Close ×</button></footer></dialog>
+<script>
+const shots={"hub":"Dock • Choose an expedition and preview NOVA and Astro","arena":"Arena • Independent attacks and a rolling bowling ball","skills":"Skill rings • Buy two ranks to open an outer node","perks":"Loadout • Unlock branches and equip three perks per item","enhance":"Enhancements • Spend red gems on power and draft odds","draft":"Level up • Choose one of three weighted cards","pause":"Pause • Resume or bank your rewards","history":"Flight log • Review damage by weapon and ability"}
+const files=['Main.gd','combat/Melee.gd','core/Profile.gd','core/Profile.gd','ui/Console.gd','core/Profile.gd','ui/Console.gd','Main.gd']
+const screens=Object.entries(shots).map(([id,title],i)=>[...title.split(' • '),'screens/'+id+'.png',files[i]])
+const refs=['Crowd readability|Keep ability effects distinct from enemies.|arena','Concentric upgrades|Show dependencies and the next gold cost.|skills','Upgrade choices|Compare three rewards while combat pauses.|draft','Combat feedback|Keep aim, health and damage visible.|arena','Permanent tuning|Separate damage investment from draw weight.|enhance','Loadout planning|Preview the duo and equip branching perks.|perks'].map((row,i)=>{let [a,b,c]=row.split('|');return [a,b,'../References/'+(i+1)+'.png','screens/'+c+'.png']})
+const systems=['Main.gd|Run lifecycle, damage, rewards and scene assembly','combat/Movement.gd|NOVA movement and facing','combat/Melee.gd|Six directional melee hitboxes','combat/Turret.gd|Astro cursor projection, auto-aim and firing','combat/Shot.gd|Projectile movement and hit detection','world/Enemy.gd|Chasing, stagger and pool reset','world/Waves.gd|Per-minute health and spawn rates','world/Art.gd|Procedural characters and arena','abilities/Ability.gd|Base resource for new powers','abilities/Rack.gd|Four cooldown slots per rider','abilities/Bowl.gd|Bowling ball launch','abilities/Ball.gd|Rigid-body contact and impulse','abilities/Burst.gd|Radial projectiles','core/Profile.gd|JSON saves, weighted drafts and skill rules','ui/Console.gd|Dock menus and run HUD','tests/Check.gd|Headless integration checks'].map(s=>{let [a,b]=s.split('|');return [a,b,null,a]})
+const data={'Game screens':screens,'References':refs,'Source map':systems,'Roadmap':[['Playable','Solo combat, progression, rewards and run history.'],['Prototype content','Five palette variants share terrain. Eight class passives and twelve weapon presets share a perk layout.'],['Content backlog','Unique biomes, more physics abilities, class skills, weapon unlocks, crystals and special missions.'],['Online co-op','Planned for 2–4 players. Networking, shared boundaries and revives remain open.']]}
+let active='Game screens'
+const input=document.createElement('input'),modal=document.querySelector('dialog')
+input.placeholder='Search this view';input.oninput=render
+for(const key in data){let b=document.createElement('button');b.textContent=key+'  '+data[key].length;b.onclick=()=>{active=key;input.value='';render()};tabs.append(b)}
+tabs.append(input)
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent.startsWith(active)))
+ grid.replaceChildren()
+ data[active].forEach(([a,b,c,d],i)=>{
+ if(!(a+' '+b+' '+d).toLowerCase().includes(input.value.toLowerCase()))return
+ let node=document.createElement('article')
+ node.innerHTML=(c?'<img tabindex="0" alt="'+a+'" src="'+c+'">':'')+'<aside><small>'+active.toUpperCase()+' / '+String(i+1).padStart(2,'0')+'</small><h3>'+a+'</h3><p>'+b+'</p>'+(d?'<a href="'+d+'">'+(active==='References'?'View game screen':d)+' ↗</a>':'')+'<details><summary>Notes</summary><textarea aria-label="Notes" rows="3"></textarea></details></aside>'
+ if(c){let pic=node.firstChild;pic.onerror=()=>pic.replaceWith('Local reference missing. Place '+c+' beside the project.');pic.onclick=()=>{modal.querySelector('img').src=c;modal.querySelector('span').textContent=a+' — '+b;modal.showModal()};pic.onkeydown=e=>{if(e.key==='Enter')pic.click()}}
+ let area=node.querySelector('textarea'),key='reef/'+a
+ try{area.value=localStorage.getItem(key)||'';area.oninput=()=>localStorage.setItem(key,area.value)}catch{}
+ grid.append(node)
+ })
+ if(!grid.children.length)grid.textContent='No results. Try another term.'
+}
+render()
+</script></html>
+
